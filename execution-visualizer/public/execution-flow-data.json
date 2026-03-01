@@ -1,0 +1,740 @@
+{
+  "metadata": {
+    "version": "3.0",
+    "description": "Complete execution flow with every function call traced",
+    "generated": "2026-02-22T18:00:27.015Z"
+  },
+  "kernelInit": [
+    {
+      "step": 1,
+      "name": "tty_initialize",
+      "file": "kernel/core/tty.c",
+      "line": 39,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 199,
+        "function": "kernel_entry"
+      },
+      "signature": "void tty_initialize(void)",
+      "purpose": "Initialize VGA text mode display",
+      "execution": [
+        {
+          "line": 41,
+          "code": "t_row = 0;",
+          "action": "Initialize cursor row",
+          "variable": "t_row (static size_t)"
+        },
+        {
+          "line": 42,
+          "code": "t_column = 0;",
+          "action": "Initialize cursor column",
+          "variable": "t_column (static size_t)"
+        },
+        {
+          "line": 43,
+          "code": "t_color = 0x0F;",
+          "action": "Set text color to white on black",
+          "variable": "t_color (static uint8_t)"
+        },
+        {
+          "line": 45,
+          "code": "for (size_t y = 0; y < V_HEIGHT; y++) {",
+          "action": "Outer loop: 25 rows",
+          "loop": "y from 0 to 24"
+        },
+        {
+          "line": 46,
+          "code": "for (size_t x = 0; x < V_WIDTH; x++) {",
+          "action": "Inner loop: 80 columns",
+          "loop": "x from 0 to 79",
+          "totalIterations": 2000
+        },
+        {
+          "line": 47,
+          "code": "vga_buffer[y * V_WIDTH + x] =",
+          "action": "Write space to VGA buffer",
+          "calls": "vga_entry()",
+          "memory": "MMIO write"
+        }
+      ],
+      "calls": [
+        {
+          "function": "vga_entry",
+          "file": "kernel/core/tty.c",
+          "line": 16,
+          "times": 2000,
+          "signature": "static inline uint16_t vga_entry(char ch, uint8_t color)",
+          "completeDetails": {
+            "file": "kernel/core/tty.c",
+            "line": 16,
+            "signature": "static inline uint16_t vga_entry(char ch, uint8_t color)",
+            "execution": [
+              {
+                "line": 18,
+                "code": "return (uint16_t) ch | ((uint16_t) color << 8);",
+                "action": "Create 16-bit VGA entry",
+                "operation": "(uint16_t)ch | ((uint16_t)color << 8)"
+              }
+            ],
+            "return": {
+              "type": "uint16_t",
+              "format": "Low byte = character, High byte = color"
+            }
+          }
+        }
+      ],
+      "pointers": [
+        {
+          "name": "vga_buffer",
+          "type": "volatile uint16_t* const",
+          "declaration": "static volatile uint16_t* const vga_buffer =",
+          "why_pointer": "Points to memory-mapped I/O region",
+          "points_to": "Physical address 0xB8000",
+          "location": "MMIO (hardware)",
+          "lifetime": "entire runtime",
+          "ownership": "Hardware/VGA controller"
+        }
+      ],
+      "memoryOperations": [
+        {
+          "type": "MMIO Write",
+          "address": "0xB8000",
+          "size": "4000 bytes",
+          "operations": 2000
+        }
+      ],
+      "connections": {
+        "uses": [
+          "vga_entry",
+          "vga_buffer"
+        ],
+        "usedBy": [
+          "kernel_entry"
+        ],
+        "affects": [
+          "tty_write",
+          "tty_putc",
+          "tty_scroll"
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "name": "tty_clear",
+      "file": "kernel/core/tty.c",
+      "line": 57,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 200
+      },
+      "signature": "void tty_clear(void)",
+      "purpose": "Clear screen again (redundant but safe)",
+      "execution": "Same as tty_initialize - clears screen and resets cursor",
+      "calls": [
+        "vga_entry (2000 times)"
+      ],
+      "connections": {
+        "uses": [
+          "vga_entry",
+          "vga_buffer"
+        ],
+        "usedBy": [
+          "kernel_entry",
+          "terminal_thread"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "name": "tty_write (boot messages)",
+      "file": "kernel/core/tty.c",
+      "line": 113,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "lines": [
+          201,
+          202,
+          203
+        ]
+      },
+      "description": "Write boot banner to screen",
+      "calls": {
+        "direct": [
+          "tty_putc"
+        ],
+        "indirect": [
+          "vga_entry",
+          "tty_scroll (if screen fills)"
+        ],
+        "chain": [
+          {
+            "function": "tty_write",
+            "calls": "tty_putc (once per character)"
+          },
+          {
+            "function": "tty_putc",
+            "calls": [
+              "vga_entry (for each character)",
+              "tty_scroll (if needed)"
+            ]
+          },
+          {
+            "function": "tty_scroll",
+            "calls": "vga_entry (80 times to clear last line)"
+          }
+        ]
+      },
+      "totalCalls": "Multiple tty_write() calls throughout initialization"
+    },
+    {
+      "step": 4,
+      "name": "idt_init",
+      "file": "kernel/arch/x86_64/idt.c",
+      "line": 42,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 206
+      },
+      "signature": "void idt_init(void)",
+      "purpose": "Initialize Interrupt Descriptor Table",
+      "execution": [
+        {
+          "line": 45,
+          "code": "idtp.limit = (sizeof(struct idt_entry) * 256) - 1;",
+          "action": "Set IDT limit",
+          "value": "2047"
+        },
+        {
+          "line": 46,
+          "code": "idtp.base = (uint32_t)&idt;",
+          "action": "Set IDT base address",
+          "pointer": "&idt"
+        },
+        {
+          "line": 58,
+          "code": "idt_set_gate(0, (uint32_t)isr0, 0x08, 0x8E);   /* Divide by zero */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 59,
+          "code": "idt_set_gate(14, (uint32_t)isr14, 0x08, 0x8E); /* Page fault */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 62,
+          "code": "idt_set_gate(32, (uint32_t)isr32, 0x08, 0x8E); /* Timer (IRQ0) */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 63,
+          "code": "idt_set_gate(33, (uint32_t)isr33, 0x08, 0x8E); /* Keyboard (IRQ1) */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 66,
+          "code": "idt_load((uint32_t)&idtp);",
+          "action": "Load IDT into CPU",
+          "calls": "idt_load()"
+        }
+      ],
+      "calls": [
+        {
+          "function": "idt_set_gate",
+          "file": "kernel/arch/x86_64/idt.c",
+          "line": 33,
+          "times": 4,
+          "signature": "static void idt_set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags)",
+          "calls": [
+            {
+              "num": 0,
+              "handler": "isr0",
+              "description": "Divide by zero"
+            },
+            {
+              "num": 14,
+              "handler": "isr14",
+              "description": "Page fault"
+            },
+            {
+              "num": 32,
+              "handler": "isr32",
+              "description": "Timer interrupt"
+            },
+            {
+              "num": 33,
+              "handler": "isr33",
+              "description": "Keyboard interrupt"
+            }
+          ],
+          "completeDetails": {
+            "file": "kernel/arch/x86_64/idt.c",
+            "line": 33,
+            "signature": "static void idt_set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags)",
+            "execution": [
+              {
+                "line": 35,
+                "code": "idt[num].offset_low = handler & 0xFFFF;",
+                "action": "Set offset_low (low 16 bits of handler)"
+              },
+              {
+                "line": 36,
+                "code": "idt[num].selector = selector;",
+                "action": "Set selector (code segment)"
+              },
+              {
+                "line": 37,
+                "code": "idt[num].zero = 0;",
+                "action": "Set zero field"
+              },
+              {
+                "line": 38,
+                "code": "idt[num].type_attr = flags;",
+                "action": "Set type_attr (flags)"
+              },
+              {
+                "line": 39,
+                "code": "idt[num].offset_high = (handler >> 16) & 0xFFFF;",
+                "action": "Set offset_high (high 16 bits of handler)"
+              }
+            ]
+          }
+        },
+        {
+          "function": "idt_load",
+          "file": "kernel/arch/x86_64/idt_load.S",
+          "line": 2,
+          "times": 1,
+          "signature": "void idt_load(uint32_t idtp_addr)",
+          "execution": [
+            "mov 4(%esp), %eax",
+            "lidt (%eax)",
+            "ret"
+          ]
+        }
+      ],
+      "pointers": [
+        {
+          "name": "&idt",
+          "type": "struct idt_entry*",
+          "why_pointer": "Address of IDT array",
+          "points_to": "Static idt[256] array",
+          "location": "static data",
+          "lifetime": "entire runtime"
+        },
+        {
+          "name": "&idtp",
+          "type": "struct idt_ptr*",
+          "why_pointer": "Address passed to idt_load",
+          "points_to": "Static idtp structure",
+          "location": "static data"
+        }
+      ],
+      "connections": {
+        "uses": [
+          "idt_set_gate",
+          "idt_load",
+          "isr0",
+          "isr14",
+          "isr32",
+          "isr33"
+        ],
+        "usedBy": [
+          "kernel_entry"
+        ],
+        "enables": [
+          "Interrupt handling"
+        ]
+      }
+    },
+    {
+      "step": 5,
+      "name": "lapic_init",
+      "file": "kernel/arch/x86_64/lapic.c",
+      "line": 70,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 210
+      },
+      "signature": "void lapic_init(void)",
+      "purpose": "Initialize Local APIC",
+      "calls": [
+        "cpu_has_apic()",
+        "get_lapic_base()",
+        "enable_lapic_msr()",
+        "lapic_write() (multiple times)"
+      ],
+      "note": "Complete details in source file - see lapic.c:70"
+    },
+    {
+      "step": 6,
+      "name": "Disable legacy PIC",
+      "file": "kernel/core/kernel.c",
+      "lines": [
+        214,
+        215
+      ],
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 213
+      },
+      "description": "Disable Programmable Interrupt Controller (legacy)",
+      "execution": [
+        {
+          "line": 214,
+          "code": "outb(0xA1, 0xFF);",
+          "action": "Mask all interrupts on PIC slave (0xA1 = slave mask register)",
+          "port": "0xA1",
+          "value": "0xFF (mask all)"
+        },
+        {
+          "line": 215,
+          "code": "outb(0x21, 0xFF);",
+          "action": "Mask all interrupts on PIC master (0x21 = master mask register)",
+          "port": "0x21",
+          "value": "0xFF (mask all)"
+        }
+      ],
+      "sideEffects": [
+        "Legacy PIC disabled",
+        "All PIC interrupts masked"
+      ]
+    },
+    {
+      "step": 7,
+      "name": "ioapic_init",
+      "file": "kernel/arch/x86_64/ioapic.c",
+      "line": 41,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 219
+      },
+      "signature": "void ioapic_init(void)",
+      "purpose": "Initialize I/O APIC",
+      "calls": [
+        "ioapic_read()",
+        "ioapic_write()",
+        "ioapic_set_irq()",
+        "ioapic_enable_irq()"
+      ],
+      "note": "Complete details in source file - see ioapic.c:41"
+    },
+    {
+      "step": 8,
+      "name": "keyboard_init",
+      "file": "kernel/drivers/keyboard.c",
+      "line": 110,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 223
+      },
+      "signature": "void keyboard_init(void)",
+      "purpose": "Initialize PS/2 keyboard driver",
+      "calls": [
+        "inb()",
+        "outb()"
+      ],
+      "note": "Complete details in source file - see keyboard.c:110"
+    },
+    {
+      "step": 9,
+      "name": "stack_init",
+      "file": "kernel/core/stack.c",
+      "line": 22,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 227
+      },
+      "signature": "void stack_init(void)",
+      "purpose": "Initialize stack allocator",
+      "execution": "Initialize stack_used[] array (mark all stacks as free)",
+      "note": "Complete details in source file - see stack.c:22"
+    },
+    {
+      "step": 10,
+      "name": "scheduler_init",
+      "file": "kernel/core/scheduler.c",
+      "line": 29,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 231
+      },
+      "signature": "void scheduler_init(void)",
+      "purpose": "Initialize scheduler",
+      "execution": [
+        "run_queue_head = 0",
+        "run_queue_tail = 0",
+        "current_thread = 0",
+        "pending_reap = 0",
+        "scheduling_enabled = false"
+      ],
+      "note": "Complete details in source file - see scheduler.c:29"
+    },
+    {
+      "step": 11,
+      "name": "thread_create(keyboard_input_thread)",
+      "file": "kernel/core/thread_create.c",
+      "line": 89,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 235
+      },
+      "signature": "struct thread* thread_create(void (*entry_point)(void))",
+      "purpose": "Create thread for keyboard_input_thread",
+      "parameters": [
+        {
+          "name": "entry_point",
+          "type": "void (*)(void)",
+          "value": "keyboard_input_thread",
+          "is_pointer": true,
+          "why_pointer": "Function pointer",
+          "points_to": "keyboard_input_thread function code",
+          "location": "code section"
+        }
+      ],
+      "calls": [
+        "init_thread_pool()",
+        "stack_alloc()",
+        "alloc_thread_struct()"
+      ],
+      "returns": {
+        "type": "struct thread*",
+        "is_pointer": true,
+        "why_pointer": "Points to thread in pool",
+        "points_to": "thread_pool[i]",
+        "location": "static data"
+      },
+      "note": "Complete details in source file - see thread_create.c:89"
+    },
+    {
+      "step": 12,
+      "name": "thread_create(terminal_thread)",
+      "file": "kernel/core/thread_create.c",
+      "line": 89,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 243
+      },
+      "signature": "struct thread* thread_create(void (*entry_point)(void))",
+      "purpose": "Create thread for terminal_thread",
+      "parameters": [
+        {
+          "name": "entry_point",
+          "type": "void (*)(void)",
+          "value": "terminal_thread",
+          "is_pointer": true,
+          "why_pointer": "Function pointer",
+          "points_to": "terminal_thread function code",
+          "location": "code section"
+        }
+      ],
+      "calls": [
+        "init_thread_pool()",
+        "stack_alloc()",
+        "alloc_thread_struct()"
+      ],
+      "returns": {
+        "type": "struct thread*",
+        "is_pointer": true,
+        "why_pointer": "Points to thread in pool",
+        "points_to": "thread_pool[i]",
+        "location": "static data"
+      },
+      "note": "Complete details in source file - see thread_create.c:89"
+    },
+    {
+      "step": 13,
+      "name": "scheduler_add (2 calls)",
+      "file": "kernel/core/scheduler.c",
+      "line": 38,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "lines": [
+          251,
+          252
+        ]
+      },
+      "signature": "void scheduler_add(struct thread* t)",
+      "purpose": "Add threads to run queue",
+      "calls": [
+        {
+          "thread": "t_keyboard",
+          "line": 251
+        },
+        {
+          "thread": "t_terminal",
+          "line": 252
+        }
+      ],
+      "note": "Complete details in source file - see scheduler.c:38"
+    },
+    {
+      "step": 14,
+      "name": "enable_scheduling",
+      "file": "kernel/core/scheduler.c",
+      "line": 26,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 256
+      },
+      "signature": "void enable_scheduling(void)",
+      "purpose": "Enable thread scheduling",
+      "execution": "scheduling_enabled = true",
+      "sideEffects": [
+        "Scheduler can now switch threads"
+      ]
+    },
+    {
+      "step": 15,
+      "name": "lapic_timer_init",
+      "file": "kernel/arch/x86_64/lapic.c",
+      "line": 109,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 260
+      },
+      "signature": "void lapic_timer_init(uint8_t vector, uint32_t frequency)",
+      "purpose": "Initialize LAPIC timer",
+      "parameters": [
+        {
+          "name": "vector",
+          "type": "uint8_t",
+          "value": 32
+        },
+        {
+          "name": "frequency",
+          "type": "uint32_t",
+          "value": 100
+        }
+      ],
+      "calls": [
+        "lapic_write() (multiple times)",
+        "lapic_read() (for verification)"
+      ],
+      "note": "Complete details in source file - see lapic.c:109"
+    },
+    {
+      "step": 16,
+      "name": "sti (enable interrupts)",
+      "file": "kernel/core/kernel.c",
+      "line": 261,
+      "code": "__asm__ volatile(\"sti\");",
+      "description": "Enable interrupts via STI instruction",
+      "execution": [
+        "CPU executes STI instruction",
+        "Sets IF (Interrupt Flag) in EFLAGS register",
+        "CPU can now handle interrupts",
+        "Timer interrupts will start firing"
+      ],
+      "sideEffects": [
+        "Interrupts enabled",
+        "Timer can trigger",
+        "Keyboard can trigger"
+      ]
+    }
+  ],
+  "steadyState": [
+    {
+      "name": "Timer Interrupt Flow",
+      "description": "Complete flow when LAPIC timer fires",
+      "execution": [
+        "LAPIC timer counts down to 0",
+        "LAPIC generates interrupt (vector 32)",
+        "CPU saves state and jumps to isr32",
+        "isr32 (isr.S:24) - Assembly ISR stub",
+        "  cli - Disable interrupts",
+        "  pushl $0 - Fake error code",
+        "  pushl $32 - Interrupt number",
+        "  jmp isr_stub_timer",
+        "isr_stub_timer (isr.S:64)",
+        "  pusha - Save all registers",
+        "  push %ds, %es, %fs, %gs - Save segment registers",
+        "  mov $0x10, %ax - Load kernel data segment",
+        "  mov %ax, %ds, %es - Set data segments",
+        "  push %esp - Pass interrupt frame pointer",
+        "  call isr_handler - Call C handler",
+        "isr_handler (interrupts.c:12)",
+        "  Receives struct interrupt_frame* frame",
+        "  Checks frame->int_no",
+        "  If 32 (timer):",
+        "    uptime_tick() - Increment uptime",
+        "    schedule_counter++",
+        "    If schedule_counter >= 100:",
+        "      schedule() - Context switch",
+        "    lapic_send_eoi()",
+        "  Return",
+        "isr_stub_timer continues",
+        "  pop %gs, %fs, %es, %ds - Restore segments",
+        "  popa - Restore registers",
+        "  add $8, %esp - Remove error code + int number",
+        "  sti - Re-enable interrupts",
+        "  iret - Return to interrupted code"
+      ],
+      "functions": [
+        "isr32 (isr.S:24)",
+        "isr_stub_timer (isr.S:64)",
+        "isr_handler (interrupts.c:12)",
+        "uptime_tick (commands.c:76)",
+        "schedule (scheduler.c:81)",
+        "switch_to_thread (switch.asm:18)",
+        "lapic_send_eoi (lapic.c:99)"
+      ]
+    },
+    {
+      "name": "Keyboard Interrupt Flow",
+      "description": "Complete flow when keyboard key is pressed",
+      "execution": [
+        "Keyboard key pressed",
+        "Keyboard controller sends scancode",
+        "IOAPIC routes IRQ1 to CPU",
+        "LAPIC generates interrupt (vector 33)",
+        "CPU jumps to isr33",
+        "isr33 (isr.S:31) - Assembly ISR stub",
+        "isr_stub_keyboard (isr.S:88)",
+        "  pusha - Save registers",
+        "  push %ds, %es - Save segments",
+        "  mov $0x10, %ax - Load kernel data segment",
+        "  mov %ax, %ds, %es - Set segments",
+        "  call keyboard_handler - Direct call",
+        "keyboard_handler (keyboard.c:64)",
+        "  Read scancode: inb(KEYBOARD_DATA_PORT)",
+        "  Process scancode",
+        "  Convert to ASCII",
+        "  Store in keyboard_buffer",
+        "  lapic_send_eoi()",
+        "  Return",
+        "isr_stub_keyboard continues",
+        "  pop %es, %ds - Restore segments",
+        "  popa - Restore registers",
+        "  add $8, %esp - Remove error code + int number",
+        "  sti - Re-enable interrupts",
+        "  iret - Return to interrupted code"
+      ],
+      "functions": [
+        "isr33 (isr.S:31)",
+        "isr_stub_keyboard (isr.S:88)",
+        "keyboard_handler (keyboard.c:64)",
+        "lapic_send_eoi (lapic.c:99)"
+      ]
+    },
+    {
+      "name": "Thread Execution Flow",
+      "description": "How threads execute and yield",
+      "execution": [
+        "Thread picked by scheduler",
+        "switch_to_thread() switches context",
+        "Thread executes its code",
+        "Thread calls thread_yield()",
+        "thread_yield() calls schedule()",
+        "schedule() picks next thread",
+        "Context switches again",
+        "Cycle continues"
+      ]
+    }
+  ],
+  "functions": {},
+  "callGraph": {}
+}

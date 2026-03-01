@@ -1,0 +1,135 @@
+.execution-flow-diagram {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 400px;
+  background: #0d1117;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+  overflow: hidden;
+}
+
+.diagram-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  flex-shrink: 0;
+}
+
+.diagram-title {
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+.diagram-hint {
+  font-size: 0.75rem;
+  color: #8b949e;
+}
+
+.diagram-viewport {
+  flex: 1;
+  min-height: 360px;
+}
+
+.execution-flow-diagram .react-flow {
+  background: #0d1117;
+}
+
+.execution-flow-diagram .react-flow__node {
+  cursor: pointer;
+}
+
+.execution-flow-diagram .react-flow__edge-path {
+  stroke: #4a9eff;
+}
+
+.execution-flow-diagram .react-flow__edge.selected .react-flow__edge-path {
+  stroke: #ffd93d;
+  stroke-width: 2.5;
+}
+
+.execution-diagram-node {
+  min-width: 260px;
+  max-width: 320px;
+  padding: 0.6rem 0.75rem;
+  background: linear-gradient(145deg, #161b22 0%, #21262d 100%);
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.execution-diagram-node:hover {
+  border-color: #4a9eff;
+  box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.25);
+}
+
+.execution-diagram-node.selected {
+  border-color: #ffd93d;
+  box-shadow: 0 0 0 2px rgba(255, 217, 61, 0.4);
+}
+
+.execution-diagram-node .node-step-badge {
+  display: inline-block;
+  background: #4a9eff;
+  color: #0d1117;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  margin-bottom: 0.35rem;
+}
+
+.execution-diagram-node.steady .node-step-badge {
+  background: #6b8e23;
+  color: #fff;
+}
+
+.execution-diagram-node .node-name {
+  font-weight: 600;
+  color: #e6edf3;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+  line-height: 1.25;
+}
+
+.execution-diagram-node .node-meta {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-family: ui-monospace, monospace;
+}
+
+.execution-diagram-node .node-line {
+  color: #6e7681;
+}
+
+.execution-diagram-node .node-called-from {
+  font-size: 0.7rem;
+  color: #6b8e23;
+  margin-top: 0.25rem;
+}
+
+.react-flow__controls {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.react-flow__controls-button {
+  background: #21262d !important;
+  border-color: #30363d !important;
+  color: #e6edf3 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #30363d !important;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+}
+
+.react-flow__edge-text {
+  font-size: 10px;
+}

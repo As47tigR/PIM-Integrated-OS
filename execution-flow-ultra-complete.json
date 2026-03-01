@@ -1,0 +1,817 @@
+{
+  "kernelInit": [
+    {
+      "step": 1,
+      "name": "tty_initialize",
+      "file": "kernel/core/tty.c",
+      "line": 39,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 199,
+        "function": "kernel_entry",
+        "context": "First initialization step - setup display"
+      },
+      "signature": "void tty_initialize(void)",
+      "purpose": "Initialize VGA text mode display - clear entire screen, set cursor to (0,0), set text color",
+      "execution": [
+        {
+          "line": 41,
+          "code": "t_row = 0;",
+          "action": "Initialize cursor row to 0 (top of screen)",
+          "variable": {
+            "name": "t_row",
+            "type": "static size_t",
+            "file": "kernel/core/tty.c",
+            "line": 12,
+            "location": "static data section",
+            "initial_value": 0,
+            "final_value": 0,
+            "is_pointer": false,
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "tty_scroll",
+              "tty_write",
+              "tty_clear"
+            ]
+          },
+          "memory": "Write to static data section"
+        },
+        {
+          "line": 42,
+          "code": "t_column = 0;",
+          "action": "Initialize cursor column to 0 (left edge)",
+          "variable": {
+            "name": "t_column",
+            "type": "static size_t",
+            "file": "kernel/core/tty.c",
+            "line": 13,
+            "location": "static data section",
+            "initial_value": 0,
+            "final_value": 0,
+            "is_pointer": false,
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "tty_write"
+            ]
+          },
+          "memory": "Write to static data section"
+        },
+        {
+          "line": 43,
+          "code": "t_color = 0x0F;",
+          "action": "Set text color to white on black",
+          "variable": {
+            "name": "t_color",
+            "type": "static uint8_t",
+            "file": "kernel/core/tty.c",
+            "line": 14,
+            "location": "static data section",
+            "initial_value": "0x0F",
+            "final_value": "0x0F",
+            "is_pointer": false,
+            "format": "Low 4 bits = foreground (0xF = white), High 4 bits = background (0x0 = black)",
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "vga_entry",
+              "tty_scroll",
+              "tty_set_color"
+            ]
+          },
+          "memory": "Write to static data section"
+        },
+        {
+          "lines": "45-50",
+          "code": "for (size_t y = 0; y < V_HEIGHT; y++) { for (size_t x = 0; x < V_WIDTH; x++) { vga_buffer[y * V_WIDTH + x] = vga_entry(' ', t_color); } }",
+          "action": "Clear entire screen with nested loops",
+          "outer_loop": {
+            "variable": "y",
+            "type": "size_t",
+            "location": "stack (local)",
+            "range": "0 to 24",
+            "iterations": 25,
+            "condition": "y < V_HEIGHT (25)"
+          },
+          "inner_loop": {
+            "variable": "x",
+            "type": "size_t",
+            "location": "stack (local)",
+            "range": "0 to 79",
+            "iterations": 80,
+            "condition": "x < V_WIDTH (80)",
+            "total_iterations": "25 × 80 = 2000"
+          },
+          "body": {
+            "line": 47,
+            "code": "vga_buffer[y * V_WIDTH + x] = vga_entry(' ', t_color);",
+            "breakdown": [
+              "Calculate index: y * V_WIDTH + x",
+              "Call vga_entry(' ', t_color)",
+              "Write result to vga_buffer[index]"
+            ],
+            "calls": {
+              "function": "vga_entry",
+              "file": "kernel/core/tty.c",
+              "line": 16,
+              "times": 2000,
+              "parameters": [
+                {
+                  "name": "ch",
+                  "type": "char",
+                  "value": "' '",
+                  "is_pointer": false
+                },
+                {
+                  "name": "color",
+                  "type": "uint8_t",
+                  "value": "t_color (0x0F)",
+                  "is_pointer": false
+                }
+              ]
+            },
+            "memory_access": {
+              "pointer": "vga_buffer",
+              "address_calculation": "0xB8000 + (y * 80 + x) * 2",
+              "value_written": "0x0F20",
+              "operation": "MMIO Write"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "function": "vga_entry",
+          "file": "kernel/core/tty.c",
+          "line": 16,
+          "times": 2000,
+          "signature": "static inline uint16_t vga_entry(char ch, uint8_t color)",
+          "completeDetails": {
+            "file": "kernel/core/tty.c",
+            "line": 16,
+            "type": "static inline",
+            "signature": "static inline uint16_t vga_entry(char ch, uint8_t color)",
+            "parameters": [
+              {
+                "name": "ch",
+                "type": "char",
+                "value": "' ' (space)",
+                "is_pointer": false,
+                "description": "Character to display"
+              },
+              {
+                "name": "color",
+                "type": "uint8_t",
+                "value": "t_color (0x0F)",
+                "is_pointer": false,
+                "description": "Color attribute"
+              }
+            ],
+            "execution": [
+              {
+                "line": 18,
+                "code": "return (uint16_t) ch | ((uint16_t) color << 8);",
+                "breakdown": [
+                  "Cast ch to uint16_t: ' ' (0x20) → 0x0020",
+                  "Shift color left 8 bits: 0x0F << 8 = 0x0F00",
+                  "OR them together: 0x0020 | 0x0F00 = 0x0F20"
+                ],
+                "result": "0x0F20",
+                "format": {
+                  "low_byte": "0x20 (ASCII space)",
+                  "high_byte": "0x0F (white on black)"
+                }
+              }
+            ],
+            "return": {
+              "type": "uint16_t",
+              "value": "0x0F20",
+              "is_pointer": false,
+              "format": "Low byte = character, High byte = color"
+            },
+            "called_from": "tty_initialize (2000 times)",
+            "inline_expansion": "Function is inline, code inserted directly at call site"
+          }
+        }
+      ],
+      "variables": {
+        "static": [
+          {
+            "name": "t_row",
+            "declaration": "static size_t t_row;",
+            "file": "kernel/core/tty.c",
+            "line": 12,
+            "type": "static size_t",
+            "location": "static data section",
+            "initial_value": "Uninitialized (0 by default)",
+            "set_to": 0,
+            "is_pointer": false,
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "tty_scroll",
+              "tty_write",
+              "tty_clear",
+              "tty_initialize"
+            ]
+          },
+          {
+            "name": "t_column",
+            "declaration": "static size_t t_column;",
+            "file": "kernel/core/tty.c",
+            "line": 13,
+            "type": "static size_t",
+            "location": "static data section",
+            "initial_value": "Uninitialized (0 by default)",
+            "set_to": 0,
+            "is_pointer": false,
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "tty_write",
+              "tty_initialize"
+            ]
+          },
+          {
+            "name": "t_color",
+            "declaration": "static uint8_t t_color;",
+            "file": "kernel/core/tty.c",
+            "line": 14,
+            "type": "static uint8_t",
+            "location": "static data section",
+            "initial_value": "Uninitialized (0 by default)",
+            "set_to": "0x0F",
+            "is_pointer": false,
+            "format": "Low 4 bits = foreground, High 4 bits = background",
+            "lifetime": "entire runtime",
+            "accessed_by": [
+              "tty_putc",
+              "vga_entry",
+              "tty_scroll",
+              "tty_set_color",
+              "tty_initialize"
+            ]
+          },
+          {
+            "name": "vga_buffer",
+            "declaration": "static volatile uint16_t* const vga_buffer = (volatile uint16_t*)0xB8000;",
+            "file": "kernel/core/tty.c",
+            "line": 9,
+            "type": "static volatile uint16_t* const",
+            "location": "static data section (pointer itself)",
+            "initial_value": "(volatile uint16_t*)0xB8000",
+            "is_pointer": true,
+            "why_pointer": "Points to memory-mapped I/O region",
+            "why_volatile": "Hardware can modify, compiler must not optimize",
+            "why_const": "Pointer value never changes",
+            "points_to": "Physical address 0xB8000",
+            "points_to_type": "Memory-mapped I/O (hardware)",
+            "points_to_size": "4000 bytes (80×25×2)",
+            "lifetime": "entire runtime",
+            "ownership": "Hardware/VGA controller",
+            "accessed_as": "vga_buffer[y * V_WIDTH + x]"
+          }
+        ],
+        "local": [
+          {
+            "name": "y",
+            "type": "size_t",
+            "location": "stack (local)",
+            "scope": "for loop",
+            "is_pointer": false
+          },
+          {
+            "name": "x",
+            "type": "size_t",
+            "location": "stack (local)",
+            "scope": "for loop",
+            "is_pointer": false
+          }
+        ]
+      },
+      "pointers": [
+        {
+          "name": "vga_buffer",
+          "declaration": "static volatile uint16_t* const vga_buffer = (volatile uint16_t*)0xB8000;",
+          "file": "kernel/core/tty.c",
+          "line": 9,
+          "type": "volatile uint16_t* const",
+          "why_pointer": "Points to memory-mapped I/O region for VGA hardware",
+          "why_volatile": "Hardware can modify this memory, compiler must not optimize reads/writes",
+          "why_const": "Pointer value never changes (always points to 0xB8000)",
+          "points_to": "Physical address 0xB8000 (VGA text mode buffer)",
+          "points_to_location": "Memory-mapped I/O (hardware region, not system RAM)",
+          "points_to_size": "80 × 25 × 2 = 4000 bytes",
+          "points_to_type": "VGA text mode buffer (hardware)",
+          "location": "Static data section (pointer itself is static)",
+          "lifetime": "Entire runtime (constant pointer)",
+          "ownership": "Hardware/VGA controller owns this memory region",
+          "accessed_as": "vga_buffer[y * V_WIDTH + x]",
+          "memory_barrier": "volatile ensures writes are not optimized away",
+          "hardware_effect": "VGA controller reads this to display on screen",
+          "note": "CPU writes here, VGA controller reads to display"
+        }
+      ],
+      "memoryOperations": [
+        {
+          "operation": "Write",
+          "type": "MMIO (Memory-Mapped I/O)",
+          "address": "0xB8000",
+          "address_calculation": "Base (0xB8000) + (y * 80 + x) * 2",
+          "size": "4000 bytes total",
+          "count": 2000,
+          "value_per_write": "2 bytes (uint16_t)",
+          "description": "Write space characters to entire VGA text buffer",
+          "hardware_effect": "VGA controller reads and displays cleared screen"
+        },
+        {
+          "operation": "Write",
+          "type": "Static Data",
+          "variables": [
+            "t_row",
+            "t_column",
+            "t_color"
+          ],
+          "description": "Initialize static variables"
+        }
+      ],
+      "sideEffects": [
+        "Entire VGA screen cleared to black background",
+        "Cursor position set to (0, 0)",
+        "Text color initialized to white on black (0x0F)",
+        "VGA hardware displays cleared screen",
+        "Ready for text output"
+      ],
+      "connections": {
+        "uses": [
+          {
+            "function": "vga_entry",
+            "file": "kernel/core/tty.c",
+            "line": 16,
+            "relationship": "Calls 2000 times"
+          },
+          {
+            "variable": "vga_buffer",
+            "file": "kernel/core/tty.c",
+            "line": 9,
+            "relationship": "Writes to this pointer"
+          },
+          {
+            "variables": [
+              "t_row",
+              "t_column",
+              "t_color"
+            ],
+            "relationship": "Initializes these static variables"
+          }
+        ],
+        "usedBy": [
+          {
+            "function": "kernel_entry",
+            "file": "kernel/core/kernel.c",
+            "line": 199,
+            "relationship": "Called from"
+          }
+        ],
+        "affects": [
+          {
+            "function": "tty_write",
+            "relationship": "Uses t_row, t_column, t_color initialized here"
+          },
+          {
+            "function": "tty_putc",
+            "relationship": "Uses same static variables"
+          },
+          {
+            "function": "tty_scroll",
+            "relationship": "Uses t_row, t_color"
+          },
+          {
+            "function": "tty_clear",
+            "relationship": "Uses same variables"
+          }
+        ],
+        "enables": [
+          "VGA text output",
+          "Screen display",
+          "Terminal interface"
+        ]
+      },
+      "fileConnections": [
+        {
+          "file": "kernel/core/tty.c",
+          "functions": [
+            "tty_initialize",
+            "vga_entry",
+            "vga_buffer declaration",
+            "tty_putc",
+            "tty_scroll"
+          ],
+          "relationship": "All TTY functions in same file"
+        },
+        {
+          "file": "kernel/core/kernel.c",
+          "functions": [
+            "kernel_entry"
+          ],
+          "relationship": "Calls tty_initialize"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "name": "tty_clear",
+      "file": "kernel/core/tty.c",
+      "line": 57,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 200,
+        "function": "kernel_entry"
+      },
+      "signature": "void tty_clear(void)",
+      "purpose": "Clear screen again (redundant but safe)",
+      "execution": "Same as tty_initialize - clears screen and resets cursor",
+      "calls": [
+        "vga_entry (2000 times)"
+      ],
+      "note": "Complete details similar to tty_initialize"
+    },
+    {
+      "step": 3,
+      "name": "idt_init",
+      "file": "kernel/arch/x86_64/idt.c",
+      "line": 42,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 206,
+        "function": "kernel_entry"
+      },
+      "signature": "void idt_init(void)",
+      "purpose": "Initialize Interrupt Descriptor Table",
+      "execution": [
+        {
+          "line": 45,
+          "code": "idtp.limit = (sizeof(struct idt_entry) * 256) - 1;",
+          "action": "Set IDT limit to 2047",
+          "variable": "idtp.limit"
+        },
+        {
+          "line": 46,
+          "code": "idtp.base = (uint32_t)&idt;",
+          "action": "Set IDT base address",
+          "pointer": "&idt",
+          "operation": "Takes address of idt array"
+        },
+        {
+          "line": 58,
+          "code": "idt_set_gate(0, (uint32_t)isr0, 0x08, 0x8E);   /* Divide by zero */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 59,
+          "code": "idt_set_gate(14, (uint32_t)isr14, 0x08, 0x8E); /* Page fault */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 62,
+          "code": "idt_set_gate(32, (uint32_t)isr32, 0x08, 0x8E); /* Timer (IRQ0) */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 63,
+          "code": "idt_set_gate(33, (uint32_t)isr33, 0x08, 0x8E); /* Keyboard (IRQ1) */",
+          "action": "Install interrupt handler",
+          "calls": "idt_set_gate()"
+        },
+        {
+          "line": 66,
+          "code": "idt_load((uint32_t)&idtp);",
+          "action": "Load IDT into CPU",
+          "calls": "idt_load()",
+          "assembly": "Executes LIDT instruction"
+        }
+      ],
+      "calls": [
+        {
+          "function": "idt_set_gate",
+          "file": "kernel/arch/x86_64/idt.c",
+          "line": 33,
+          "times": 4,
+          "signature": "static void idt_set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags)",
+          "calls": [
+            {
+              "num": 0,
+              "handler": "isr0",
+              "handlerFile": "kernel/arch/x86_64/isr.S",
+              "handlerLine": 10,
+              "selector": "0x08",
+              "flags": "0x8E",
+              "description": "Divide by zero exception"
+            },
+            {
+              "num": 14,
+              "handler": "isr14",
+              "handlerFile": "kernel/arch/x86_64/isr.S",
+              "handlerLine": 17,
+              "selector": "0x08",
+              "flags": "0x8E",
+              "description": "Page fault exception"
+            },
+            {
+              "num": 32,
+              "handler": "isr32",
+              "handlerFile": "kernel/arch/x86_64/isr.S",
+              "handlerLine": 24,
+              "selector": "0x08",
+              "flags": "0x8E",
+              "description": "Timer interrupt (IRQ0)"
+            },
+            {
+              "num": 33,
+              "handler": "isr33",
+              "handlerFile": "kernel/arch/x86_64/isr.S",
+              "handlerLine": 31,
+              "selector": "0x08",
+              "flags": "0x8E",
+              "description": "Keyboard interrupt (IRQ1)"
+            }
+          ],
+          "completeDetails": {
+            "file": "kernel/arch/x86_64/idt.c",
+            "line": 33,
+            "signature": "static void idt_set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags)",
+            "parameters": [
+              {
+                "name": "num",
+                "type": "uint8_t",
+                "is_pointer": false,
+                "description": "Interrupt vector number (0-255)"
+              },
+              {
+                "name": "handler",
+                "type": "uint32_t",
+                "is_pointer": false,
+                "note": "Function address value, not pointer variable",
+                "description": "Address of ISR handler function"
+              },
+              {
+                "name": "selector",
+                "type": "uint16_t",
+                "is_pointer": false,
+                "description": "Code segment selector (0x08 = kernel code segment)"
+              },
+              {
+                "name": "flags",
+                "type": "uint8_t",
+                "is_pointer": false,
+                "description": "Type and attributes (0x8E = interrupt gate, DPL 0, present)"
+              }
+            ],
+            "execution": [
+              {
+                "line": 35,
+                "code": "idt[num].offset_low = handler & 0xFFFF;",
+                "action": "Set offset_low (low 16 bits of handler address)",
+                "operation": "handler & 0xFFFF"
+              },
+              {
+                "line": 36,
+                "code": "idt[num].selector = selector;",
+                "action": "Set selector (code segment)",
+                "value": "selector (0x08)"
+              },
+              {
+                "line": 37,
+                "code": "idt[num].zero = 0;",
+                "action": "Set zero field (reserved)",
+                "value": 0
+              },
+              {
+                "line": 38,
+                "code": "idt[num].type_attr = flags;",
+                "action": "Set type_attr (flags)",
+                "value": "flags (0x8E)"
+              },
+              {
+                "line": 39,
+                "code": "idt[num].offset_high = (handler >> 16) & 0xFFFF;",
+                "action": "Set offset_high (high 16 bits of handler address)",
+                "operation": "(handler >> 16) & 0xFFFF"
+              }
+            ],
+            "accesses": "Writes to idt[num] array element",
+            "memory": "Modifies static idt array"
+          }
+        },
+        {
+          "function": "idt_load",
+          "file": "kernel/arch/x86_64/idt_load.S",
+          "line": 2,
+          "times": 1,
+          "signature": "void idt_load(uint32_t idtp_addr)",
+          "completeDetails": {
+            "file": "kernel/arch/x86_64/idt_load.S",
+            "line": 2,
+            "assembly": true,
+            "execution": [
+              {
+                "line": 3,
+                "code": "mov 4(%esp), %eax",
+                "action": "Get parameter from stack",
+                "explanation": "Skip return address (4 bytes), get idtp_addr"
+              },
+              {
+                "line": 4,
+                "code": "lidt (%eax)",
+                "action": "Load IDT register",
+                "explanation": "CPU reads 6 bytes from address in EAX, stores in IDTR"
+              },
+              {
+                "line": 5,
+                "code": "ret",
+                "action": "Return"
+              }
+            ],
+            "sideEffects": [
+              "CPU IDTR register now points to our IDT"
+            ]
+          }
+        }
+      ],
+      "pointers": [
+        {
+          "name": "&idt",
+          "type": "struct idt_entry*",
+          "why_pointer": "Address of IDT array needed for idtp.base",
+          "points_to": "Static idt[256] array",
+          "location": "static data section",
+          "lifetime": "entire runtime",
+          "ownership": "Kernel",
+          "used_in": "idtp.base = (uint32_t)&idt"
+        },
+        {
+          "name": "&idtp",
+          "type": "struct idt_ptr*",
+          "why_pointer": "Address passed to idt_load()",
+          "points_to": "Static idtp structure",
+          "location": "static data section",
+          "lifetime": "function scope (parameter)",
+          "ownership": "Kernel",
+          "used_in": "idt_load((uint32_t)&idtp)"
+        }
+      ],
+      "memoryOperations": [
+        {
+          "operation": "Initialize",
+          "type": "Static Data",
+          "address": "&idt",
+          "size": "2048 bytes",
+          "description": "Initialize IDT array (256 entries)"
+        },
+        {
+          "operation": "Write",
+          "type": "CPU Register",
+          "register": "IDTR",
+          "description": "Load IDT pointer via LIDT instruction"
+        }
+      ],
+      "connections": {
+        "uses": [
+          "idt_set_gate",
+          "idt_load",
+          "isr0",
+          "isr14",
+          "isr32",
+          "isr33"
+        ],
+        "usedBy": [
+          "kernel_entry"
+        ],
+        "enables": [
+          "Interrupt handling"
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "name": "lapic_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 5,
+      "name": "Disable legacy PIC",
+      "file": "kernel/core/kernel.c",
+      "lines": [
+        214,
+        215
+      ],
+      "execution": [
+        {
+          "line": 214,
+          "code": "outb(0xA1, 0xFF);",
+          "action": "Mask all interrupts on PIC slave"
+        },
+        {
+          "line": 215,
+          "code": "outb(0x21, 0xFF);",
+          "action": "Mask all interrupts on PIC master"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "name": "ioapic_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 7,
+      "name": "keyboard_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 8,
+      "name": "stack_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 9,
+      "name": "scheduler_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 10,
+      "name": "thread_create(keyboard_input_thread)",
+      "file": "kernel/core/thread_create.c",
+      "line": 89,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 235
+      },
+      "signature": "struct thread* thread_create(void (*entry_point)(void))",
+      "purpose": "Create thread for keyboard_input_thread",
+      "note": "Complete details to be added - see thread_create.c:89"
+    },
+    {
+      "step": 11,
+      "name": "thread_create(terminal_thread)",
+      "file": "kernel/core/thread_create.c",
+      "line": 89,
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 243
+      },
+      "signature": "struct thread* thread_create(void (*entry_point)(void))",
+      "purpose": "Create thread for terminal_thread",
+      "note": "Complete details to be added - see thread_create.c:89"
+    },
+    {
+      "step": 12,
+      "name": "scheduler_add",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 13,
+      "name": "enable_scheduling",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 14,
+      "name": "lapic_timer_init",
+      "note": "Complete details to be added"
+    },
+    {
+      "step": 15,
+      "name": "sti (enable interrupts)",
+      "file": "kernel/core/kernel.c",
+      "line": 261,
+      "code": "__asm__ volatile(\"sti\");",
+      "calledFrom": {
+        "file": "kernel/core/kernel.c",
+        "line": 261,
+        "function": "kernel_entry"
+      },
+      "signature": "Assembly instruction",
+      "purpose": "Enable interrupts via STI instruction",
+      "execution": [
+        "CPU executes STI instruction",
+        "Sets IF (Interrupt Flag) in EFLAGS register",
+        "CPU can now handle interrupts",
+        "Timer interrupts will start firing",
+        "Keyboard interrupts will start firing"
+      ],
+      "sideEffects": [
+        "Interrupts enabled",
+        "Timer can trigger interrupts",
+        "Keyboard can trigger interrupts",
+        "System becomes fully operational"
+      ]
+    }
+  ],
+  "steadyState": [],
+  "functions": {},
+  "callGraph": {}
+}

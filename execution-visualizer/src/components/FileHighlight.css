@@ -1,0 +1,69 @@
+.file-highlight {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  border-left: 3px solid #4a9eff;
+}
+
+.file-highlight-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.file-highlight-path {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  color: #4a9eff;
+  word-break: break-all;
+}
+
+.file-highlight-funcs-label {
+  font-size: 0.75rem;
+  color: #8b949e;
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.file-highlight-funcs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.file-highlight-funcs li {
+  margin: 0;
+}
+
+.file-func-btn {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  color: #e6edf3;
+  cursor: pointer;
+}
+
+.file-func-btn:hover {
+  background: #30363d;
+  border-color: #4a9eff;
+  color: #4a9eff;
+}
+
+.file-func-btn code {
+  color: inherit;
+}
+
+.file-func-line {
+  color: #8b949e;
+  margin-left: 0.15rem;
+}

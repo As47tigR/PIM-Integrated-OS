@@ -1,0 +1,91 @@
+.function-graph {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #101010;
+  border-radius: 4px;
+  border: 1px solid #333;
+}
+
+.function-graph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: #181818;
+  border-bottom: 1px solid #333;
+  font-size: 0.85rem;
+  color: #b0b0b0;
+}
+
+.function-graph-title code {
+  color: #4a9eff;
+}
+
+.function-graph-hint {
+  color: #777;
+}
+
+.function-graph-viewport {
+  flex: 1;
+  min-height: 300px;
+}
+
+.function-graph-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.function-graph-node {
+  background: #1e1e1e;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 0.4rem 0.55rem;
+  min-width: 160px;
+  max-width: 220px;
+  font-size: 0.8rem;
+  color: #e0e0e0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.function-graph-node.selected {
+  border-color: #4a9eff;
+  box-shadow: 0 0 0 1px #4a9eff;
+}
+
+.function-graph-node .fn-name {
+  font-weight: 600;
+  color: #4a9eff;
+  margin-bottom: 0.1rem;
+}
+
+.function-graph-node .fn-meta {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+.function-graph-node .fn-detail {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: #ccc;
+}
+
+.function-graph-node .fn-file {
+  color: #aaa;
+}
+
+.function-graph-node .fn-line {
+  color: #888;
+}
+
+.function-graph-node .fn-role {
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  color: #9acd32;
+}
+

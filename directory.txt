@@ -1,0 +1,54 @@
+.
+├── boot/
+│   ├── stage1/
+│   │   └── bootloader.asm      # 16-bit MBR (BIOS entry @ 0x7C00)
+│   │
+│   ├── stage2/
+│   │   ├── loader.asm          # 32-bit protected-mode loader
+│   │   └── longmode.asm        # switches to 64-bit long mode
+│   │
+│   └── build/
+│       └── bootloader.bin      # final boot sector image
+│
+├── kernel/
+│   ├── arch/
+│   │   └── x86_64/
+│   │       ├── entry.S         # FIRST 64-bit instruction executed
+│   │       ├── gdt.S           # GDT for long mode
+│   │       ├── idt.S           # IDT setup
+│   │       └── interrupts.S    # ISR stubs
+│   │
+│   ├── core/
+│   │   ├── kernel.c            # C entry point (kernel_entry)
+│   │   ├── printk.c            # VGA / serial output
+│   │   └── panic.c
+│   │
+│   ├── mm/
+│   │   ├── phys.c
+│   │   ├── virt.c
+│   │   └── pim_region.c
+│   │
+│   ├── sched/
+│   │   └── scheduler.c
+│   │
+│   └── include/
+│       └── kernel/
+│           ├── kernel.h
+│           ├── arch.h
+│           └── pim.h
+│
+├── libc/
+│   └── minimal/
+│       └── string.c
+│
+├── linker/
+│   ├── kernel.ld               # kernel linker script (64-bit)
+│   └── loader.ld               # loader linker script (32-bit)
+│
+├── build/
+│   ├── kernel.elf
+│   ├── kernel.bin
+│   └── os.img                  # disk image (bootloader + kernel)
+│
+├── Makefile
+└── run.sh

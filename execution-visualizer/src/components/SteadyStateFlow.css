@@ -1,0 +1,146 @@
+.steady-state-flow {
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: #161b22;
+}
+
+.steady-state-flow-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  user-select: none;
+  background: #0d1117;
+  border-bottom: 1px solid #30363d;
+}
+
+.steady-state-toggle {
+  color: #4a9eff;
+  font-size: 0.8rem;
+}
+
+.steady-state-title {
+  margin: 0;
+  font-size: 1rem;
+  color: #e6edf3;
+}
+
+.steady-state-desc {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  color: #b0b0b0;
+  line-height: 1.4;
+  border-bottom: 1px solid #21262d;
+}
+
+.steady-state-triggered {
+  padding: 0.75rem 1rem;
+  background: rgba(107, 142, 35, 0.1);
+  border-bottom: 1px solid #21262d;
+}
+
+.steady-state-triggered-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b8e23;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.steady-state-triggered-steps {
+  margin: 0 0 0.5rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  color: #e6edf3;
+}
+
+.steady-state-triggered-how {
+  font-size: 0.85rem;
+  color: #8fbc8f;
+  font-style: italic;
+}
+
+.steady-state-execution {
+  padding: 0.75rem 1rem;
+}
+
+.steady-state-execution-label {
+  font-size: 0.75rem;
+  color: #8b949e;
+  margin-bottom: 0.5rem;
+}
+
+.steady-state-execution-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.steady-state-step {
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+  color: #e6edf3;
+  line-height: 1.45;
+}
+
+.step-ref-btn {
+  padding: 0.1rem 0.25rem;
+  margin: 0 0.05rem;
+  font-size: inherit;
+  font-family: ui-monospace, monospace;
+  background: rgba(74, 158, 255, 0.2);
+  border: 1px solid #4a9eff;
+  border-radius: 3px;
+  color: #4a9eff;
+  cursor: pointer;
+}
+
+.step-ref-btn:hover {
+  background: rgba(74, 158, 255, 0.35);
+}
+
+.steady-state-funcs {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #21262d;
+}
+
+.steady-state-funcs-label {
+  font-size: 0.75rem;
+  color: #8b949e;
+  margin-bottom: 0.5rem;
+}
+
+.steady-state-funcs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.steady-func-chip {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  color: #4a9eff;
+  cursor: pointer;
+}
+
+.steady-func-chip:hover {
+  border-color: #4a9eff;
+  background: rgba(74, 158, 255, 0.12);
+}
+
+.steady-func-chip.static {
+  cursor: default;
+  color: #8b949e;
+}
+
+.steady-func-loc {
+  color: #8b949e;
+  font-size: 0.75rem;
+}

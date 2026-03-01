@@ -1,0 +1,181 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+.app-header {
+  background: #2a2a2a;
+  padding: 1rem 2rem;
+  border-bottom: 2px solid #3a3a3a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+  color: #4a9eff;
+}
+
+.view-mode-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.view-mode-nav button {
+  padding: 0.5rem 1rem;
+  background: #3a3a3a;
+  border: 1px solid #4a4a4a;
+  color: #e0e0e0;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.view-mode-nav button:hover {
+  background: #4a4a4a;
+}
+
+.view-mode-nav button.active {
+  background: #4a9eff;
+  border-color: #4a9eff;
+  color: white;
+}
+
+.app-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.main-panel {
+  flex: 1;
+  overflow: auto;
+  background: #1a1a1a;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.flow-mode-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+}
+
+.flow-mode-tabs button {
+  padding: 0.4rem 0.9rem;
+  background: #2a2a2a;
+  border: 1px solid #3a3a3a;
+  color: #b0b0b0;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.flow-mode-tabs button:hover {
+  background: #333;
+  color: #e0e0e0;
+}
+
+.flow-mode-tabs button.active {
+  background: #4a9eff;
+  border-color: #4a9eff;
+  color: white;
+}
+
+.function-graph-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.function-graph-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  background: #252525;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: #b0b0b0;
+  cursor: pointer;
+}
+
+.function-graph-tab.active {
+  background: #4a9eff;
+  border-color: #4a9eff;
+  color: white;
+}
+
+.function-graph-tab .tab-label {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.function-graph-tab .tab-close {
+  font-weight: bold;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.function-graph-tab .tab-close:hover {
+  opacity: 1;
+}
+
+.sidebar {
+  /* Width is now controlled via inline style from React (sidebarWidth state) */
+  background: #2a2a2a;
+  border-left: 2px solid #3a3a3a;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.sidebar-resizer {
+  width: 6px;
+  cursor: col-resize;
+  background: #202020;
+  border-left: 1px solid #333;
+  border-right: 1px solid #333;
+  flex-shrink: 0;
+}
+
+.sidebar-resizer.dragging {
+  background: #4a9eff;
+}
+
+.sidebar-placeholder {
+  padding: 2rem;
+  text-align: center;
+  color: #888;
+}
+
+.app-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 1rem;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #3a3a3a;
+  border-top-color: #4a9eff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

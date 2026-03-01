@@ -1,0 +1,101 @@
+.call-tree {
+  margin-top: 0.5rem;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.call-tree-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+
+.call-tree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.call-tree-item {
+  border-bottom: 1px solid #21262d;
+}
+
+.call-tree-item:last-child {
+  border-bottom: none;
+}
+
+.call-tree-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #e6edf3;
+  font-size: 0.85rem;
+  align-items: center;
+}
+
+.call-tree-row:hover {
+  background: rgba(74, 158, 255, 0.12);
+}
+
+.call-tree-row:focus {
+  outline: 1px solid #4a9eff;
+  outline-offset: -1px;
+}
+
+.col-name .call-name {
+  color: #4a9eff;
+  font-weight: 600;
+}
+
+.col-name .call-times {
+  color: #8b949e;
+  font-weight: normal;
+  margin-left: 0.25rem;
+}
+
+.col-location {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: #8b949e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-role {
+  font-size: 0.8rem;
+  color: #b0b0b0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.call-used-by {
+  padding: 0.25rem 0.6rem 0.5rem;
+  font-size: 0.75rem;
+  color: #6b8e23;
+  background: rgba(110, 190, 50, 0.08);
+}
+
+.call-used-by code {
+  color: #8fbc8f;
+  font-weight: 500;
+}

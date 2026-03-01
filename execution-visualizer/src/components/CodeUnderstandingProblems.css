@@ -1,0 +1,90 @@
+.code-understanding-problems {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #4a9eff;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.code-understanding-problems.expanded {
+  border-color: #6bb3ff;
+}
+
+.problems-header {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  user-select: none;
+  gap: 0.5rem;
+}
+
+.problems-header:hover {
+  background: rgba(74, 158, 255, 0.08);
+}
+
+.problems-title {
+  flex: 1;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.problems-toggle {
+  color: #4a9eff;
+  font-size: 0.8rem;
+}
+
+.problems-dismiss {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+
+.problems-dismiss:hover {
+  color: #fff;
+}
+
+.problems-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  border-top: 1px solid rgba(74, 158, 255, 0.3);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.problem-card {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  padding: 1rem;
+  border-left: 3px solid #4a9eff;
+}
+
+.problem-card h4 {
+  margin: 0 0 0.5rem 0;
+  color: #4a9eff;
+  font-size: 0.95rem;
+}
+
+.problem-desc {
+  margin: 0 0 0.5rem 0;
+  color: #b0b0b0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.problem-help {
+  margin: 0;
+  color: #8fbc8f;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.problem-help strong {
+  color: #7cb87c;
+}
